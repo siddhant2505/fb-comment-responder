@@ -103,10 +103,14 @@ def choose_reply(comment_text, first_name):
     
     if include_link:
         template = random.choice(REPLIES_WITH_LINK)
-        return template.format(name=first_name, link=TARGET_LINK)
+        reply = template.format(name=first_name, link=TARGET_LINK)
     else:
         template = random.choice(GENERAL_REPLIES_NO_LINK)
-        return template.format(name=first_name)
+        reply = template.format(name=first_name)
+
+    if first_name == "there":
+        reply = reply.replace(", there!", "!").replace(", there,", ",").replace("you there!", "you!")
+    return reply
 
 def get_page_info():
     """Verify access token and fetch page ID/name. Supports both Page tokens and User tokens."""
