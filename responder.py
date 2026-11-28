@@ -109,7 +109,26 @@ def choose_reply(comment_text, first_name):
         return template.format(name=first_name)
 
 def get_page_info():
-    """Verify access token and fetch page ID/name."""
+    """Verify access token and fetch page ID/name. Supports both Page tokens and User tokens."""
+    global PAGE_ACCESS_TOKEN
+
+    # Check if this is a User/System User token with access to /me/accounts
+    accounts_url = f"{BASE_URL}/me/accounts"
+    acc_resp = requests.get(
+        accounts_url,
+        params={"access_token": PAGE_ACCESS_TOKEN, "fields": "id,name,access_token"},
+        timeout=15,
+    )
+    if acc_resp.status_code == 200:
+        pages = acc_resp.json().get("data", [])
+        if pages:
+            target = next((p for p in pages if PAGE_ID and p.get("id") == PAGE_ID), pages[0])
+            if target.get("access_token"):
+                PAGE_ACCESS_TOKEN = target["access_token"]
+            print(f"[INFO] Resolved Page from /me/accounts: '{target.get('name')}' (ID: {target.get('id')})")
+            return {"id": target.get("id"), "name": target.get("name")}
+
+    # Otherwise treat as a direct Page Access Token
     url = f"{BASE_URL}/me"
     params = {"access_token": PAGE_ACCESS_TOKEN, "fields": "id,name"}
     resp = requests.get(url, params=params, timeout=15)
