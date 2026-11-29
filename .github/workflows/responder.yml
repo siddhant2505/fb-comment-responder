@@ -14,6 +14,14 @@ on:
         options:
           - 'false'
           - 'true'
+      mode:
+        description: 'Action mode (respond or check_ig)'
+        required: false
+        default: 'respond'
+        type: choice
+        options:
+          - 'respond'
+          - 'check_ig'
 
 permissions:
   contents: write
@@ -39,7 +47,7 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Auto Responder
+      - name: Run Auto Responder or Instagram Check
         env:
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
@@ -51,7 +59,11 @@ jobs:
           LINK_RATIO: ${{ vars.LINK_RATIO || '0.33' }}
           DRY_RUN: ${{ github.event.inputs.dry_run || vars.DRY_RUN || 'false' }}
         run: |
-          python responder.py
+          if [ "${{ github.event.inputs.mode }}" = "check_ig" ]; then
+            python check_instagram.py
+          else
+            python responder.py
+          fi
 
       - name: Commit and Push State Updates
         run: |
